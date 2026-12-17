@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rolnictwo Afryki i strefa Sahelu</title>
+  <style>
+    :root {
+      --bg-outer: #161412;
+      --bg-paper: #F7F2E7;
+      --bg-card: #FFFDF9;
+      --bg-warm: #EDE4D3;
+      --ink: #221E1A;
+      --ink-soft: #595148;
+      --forest: #2A563C;
+      --forest-bg: #E3EDE7;
+      --terracotta: #B4532E;
+      --terracotta-bg: #F8E7DF;
+      --honey: #B98222;
+      --honey-bg: #F8ECD4;
+      --border: #D9CEBA;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+      background: var(--bg-outer);
+      color: var(--ink);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ui-sans {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .stage {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .deck {
+      width: 1440px;
+      height: 840px;
+      background: var(--bg-paper);
+      position: relative;
+      overflow: hidden;
+      transform-origin: center center;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.7);
+    }
+
+    .top-line {
+      height: 5px;
+      background: var(--border);
+      width: 100%;
+    }
+
+    .top-fill {
+      height: 100%;
+      width: 12.5%;
+      background: linear-gradient(90deg, var(--forest), var(--honey), var(--terracotta));
+      transition: width 0.3s ease;
+    }
+
+    .slides {
+      flex: 1;
+      position: relative;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 28px 52px 60px 52px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--terracotta);
+      margin-bottom: 3px;
+    }
+
+    h1 {
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 1.07;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    h2 {
+      font-size: 29px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 7px;
+    }
+
+    p {
+      font-size: 14.2px;
+      line-height: 1.46;
+      color: var(--ink-soft);
+    }
+
+    .pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--forest-bg);
+      color: var(--forest);
+      white-space: nowrap;
+    }
+
+    .pill.terra {
+      background: var(--terracotta-bg);
+      color: var(--terracotta);
+    }
+
+    .pill.honey {
+      background: var(--honey-bg);
+      color: #8E6012;
+    }
+
+    .cols-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 13px;
+      flex: 1;
+    }
+
+    .cols-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 13px;
+      flex: 1;
+    }
+
+    .cols-asym {
+      display: grid;
+      grid-template-columns: 1.24fr 1fr;
+      gap: 18px;
+      margin-top: 13px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 19px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 8px 24px rgba(34, 30, 26, 0.05);
+    }
+
+    .note {
+      background: var(--bg-warm);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 13px;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 9px;
+    }
+
+    .mini-box {
+      background: #FAF6EE;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+    }
+
+    ul.bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6.5px;
+    }
+
+    ul.bullets li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 13.9px;
+      line-height: 1.42;
+      color: var(--ink);
+    }
+
+    ul.bullets li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6.5px;
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      background: var(--forest);
+    }
+
+    ul.bullets.terra li::before { background: var(--terracotta); }
+    ul.bullets.honey li::before { background: var(--honey); }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.12fr 1fr;
+      gap: 32px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .hero-bar {
+      width: 72px;
+      height: 4px;
+      background: var(--terracotta);
+      border-radius: 2px;
+      margin: 16px 0;
+    }
+
+    .hero-grid-btns {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 18px;
+      max-width: 540px;
+    }
+
+    .hero-btn {
+      text-align: left;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12.8px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .hero-btn:hover {
+      border-color: var(--forest);
+      background: var(--forest-bg);
+    }
+
+    .hero-btn span {
+      color: var(--terracotta);
+      margin-right: 6px;
+    }
+
+    .photo-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 10px 28px rgba(34, 30, 26, 0.07);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    .map-box {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      margin: 6px 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .map-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .photo-cap {
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-top: 4px;
+      line-height: 1.38;
+    }
+
+    .kpi {
+      font-size: 38px;
+      font-weight: 700;
+      line-height: 1.05;
+      margin: 3px 0;
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .bar-lbl {
+      width: 82px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .bar-bg {
+      flex: 1;
+      height: 18px;
+      background: var(--bg-warm);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .bar-fg {
+      height: 100%;
+      background: var(--forest);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 7px;
+    }
+
+    .bar-fg.low { background: var(--terracotta); }
+
+    table.tbl {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    table.tbl th {
+      background: var(--forest);
+      color: #fff;
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 13.5px;
+    }
+
+    table.tbl th.th-terra { background: var(--terracotta); }
+
+    table.tbl td {
+      padding: 9.5px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.3px;
+      line-height: 1.38;
+      vertical-align: top;
+    }
+
+    table.tbl tr:last-child td { border-bottom: none; }
+
+    table.tbl td:first-child {
+      width: 16.5%;
+      font-weight: 700;
+      background: #FAF6EE;
+    }
+
+    .filters {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+
+    .f-btn {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-warm);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .f-btn:hover {
+      border-color: var(--forest);
+    }
+
+    .f-btn.active {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: #fff;
+    }
+
+    .step-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--terracotta);
+      border-radius: 10px;
+      padding: 9.5px 13px;
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+    }
+
+    .step-n {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--terracotta);
+      background: var(--terracotta-bg);
+      padding: 3px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .nav-bar {
+      position: absolute;
+      bottom: 14px;
+      left: 52px;
+      right: 52px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    .nav-title {
+      font-size: 12.5px;
+      color: var(--ink-soft);
+    }
+
+    .nav-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: #fff;
+    }
+
+    .btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .counter {
+      font-size: 12.5px;
+      font-weight: 700;
+      min-width: 50px;
+      text-align: center;
+    }
+
+    @media print {
+      body { background: #fff; height: auto; overflow: visible; display: block; }
+      .stage { display: block; height: auto; }
+      .deck { width: 100%; height: auto; transform: none !important; box-shadow: none; overflow: visible; }
+      .top-line, .nav-bar, .filters { display: none !important; }
+      .slide {
+        position: relative !important; inset: auto !important; opacity: 1 !important; visibility: visible !important;
+        height: 100vh; padding: 34px 50px; page-break-after: always; break-after: page; background: var(--bg-paper);
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="deck" id="deck">
+    <div class="top-line">
+      <div class="top-fill" id="topFill"></div>
+    </div>
+
+    <div class="slides">
+
+      <!-- 1. TYTUŁOWY -->
+      <section class="slide active">
+        <div class="hero">
+          <div>
+            <div class="tag">Geografia • Rozdział 2: Afryka</div>
+            <h1>Rolnictwo Afryki<br>i strefa Sahelu</h1>
+            <div class="hero-bar"></div>
+            <p style="font-size: 15.8px; max-width: 545px;">
+              Brzmi jak paradoks: słońca i ciepła jest pod dostatkiem, a mimo to wielu mieszkańców Afryki wciąż musi sprowadzać jedzenie z zewnątrz. Zobaczmy, co napędza tamtejsze rolnictwo, co je hamuje i dlaczego w pasie Sahelu przybywa pustyń.
+            </p>
+            <div class="hero-grid-btns">
+              <button class="hero-btn" onclick="goTo(1)"><span>01</span>Warunki przyrodnicze</button>
+              <button class="hero-btn" onclick="goTo(2)"><span>02</span>Warunki pozaprzyrodnicze</button>
+              <button class="hero-btn" onclick="goTo(3)"><span>03</span>Żarowo-odłogowe vs plantacje</button>
+              <button class="hero-btn" onclick="goTo(4)"><span>04</span>Uprawy i chów zwierząt</button>
+              <button class="hero-btn" onclick="goTo(5)"><span>05</span>Strefa Sahelu i nomadyzm</button>
+              <button class="hero-btn" onclick="goTo(6)"><span>06</span>Pustynnienie i wnioski</button>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div class="photo-card">
+              <svg viewBox="0 0 460 252" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="skyWarm" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#F6E5C5"/>
+                    <stop offset="52%" stop-color="#E8BE84"/>
+                    <stop offset="100%" stop-color="#D4924B"/>
+                  </linearGradient>
+                  <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#FFFDF5" stop-opacity="1"/>
+                    <stop offset="50%" stop-color="#FDE1A6" stop-opacity="0.78"/>
+                    <stop offset="100%" stop-color="#E8BE84" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="duneMid" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#C57B40"/>
+                    <stop offset="100%" stop-color="#944F23"/>
+                  </linearGradient>
+                  <linearGradient id="groundSav" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#536E41"/>
+                    <stop offset="100%" stop-color="#273A20"/>
+                  </linearGradient>
+                </defs>
+
+                <rect width="460" height="252" rx="8" fill="url(#skyWarm)"/>
+                <circle cx="358" cy="56" r="62" fill="url(#sunGlow)"/>
+                <circle cx="358" cy="56" r="22" fill="#FFFBF0"/>
+
+                <path d="M0 148 Q95 118 190 142 T460 128 L460 252 L0 252 Z" fill="#C78748" opacity="0.72"/>
+                <path d="M0 168 Q135 142 268 168 T460 154 L460 252 L0 252 Z" fill="url(#duneMid)"/>
+                <path d="M16 174 Q128 152 248 175" stroke="#E5A967" stroke-width="1.4" fill="none" opacity="0.8"/>
+                <path d="M212 164 Q328 146 446 162" stroke="#E5A967" stroke-width="1.2" fill="none" opacity="0.7"/>
+
+                <path d="M0 198 Q210 182 460 200 L460 252 L0 252 Z" fill="url(#groundSav)"/>
+                <ellipse cx="146" cy="203" rx="64" ry="8.5" fill="#182513" opacity="0.55"/>
+
+                <path d="M132 203 L136 152 L102 124 M135 161 L168 128 M136 171 L136 123 M119 139 L89 132 M153 144 L185 134" stroke="#221A14" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <path d="M134 203 L137 152 L102 124" stroke="#524031" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.65"/>
+                <ellipse cx="136" cy="120" rx="78" ry="16" fill="#1D3E2A"/>
+                <ellipse cx="108" cy="115" rx="48" ry="11.5" fill="#2E6041"/>
+                <ellipse cx="166" cy="117" rx="44" ry="10.5" fill="#3D7753"/>
+                <ellipse cx="136" cy="112" rx="36" ry="7.5" fill="#52946A" opacity="0.6"/>
+
+                <path d="M322 173 L322 140 L300 124 M322 147 L344 126" stroke="#2A2018" stroke-width="3.3" stroke-linecap="round" fill="none"/>
+                <ellipse cx="322" cy="122" rx="36" ry="8" fill="#274E36"/>
+                <ellipse cx="314" cy="119" rx="22" ry="5.5" fill="#427555"/>
+
+                <g stroke="#86A15D" stroke-width="1.9" stroke-linecap="round" fill="none">
+                  <path d="M36 222 L28 202 M36 222 L35 199 M36 222 L43 204 M36 222 L48 209"/>
+                  <path d="M84 235 L77 218 M84 235 L85 216 M84 235 L92 220"/>
+                  <path d="M238 218 L230 200 M238 218 L238 197 M238 218 L246 202 M238 218 L251 207"/>
+                  <path d="M398 226 L391 208 M398 226 L399 206 M398 226 L406 210"/>
+                </g>
+                <ellipse cx="64" cy="229" rx="4.5" ry="2.2" fill="#6E5B47" opacity="0.7"/>
+                <ellipse cx="275" cy="225" rx="5.5" ry="2.4" fill="#6E5B47" opacity="0.65"/>
+              </svg>
+              <div class="photo-cap">Sucha sawanna z akacjami i kępami traw — typowy widok strefy przejściowej na południe od Sahary.</div>
+            </div>
+
+            <div class="mini-grid" style="margin-top: 0;">
+              <div class="mini-box">
+                <div style="font-size: 11px; font-weight: 700; color: var(--forest);">PRACA I ŻYWNOŚĆ</div>
+                <div style="font-size: 13px; font-weight: 700; color: var(--ink); margin-top: 2px;">&gt; 60% pracuje w rolnictwie • duży import żywności</div>
+              </div>
+              <div class="mini-box">
+                <div style="font-size: 11px; font-weight: 700; color: var(--terracotta);">SAHEL (ok. 15°N)</div>
+                <div style="font-size: 13px; font-weight: 700; color: var(--ink); margin-top: 2px;">200–500 mm opadów • ciepło &gt; 20°C</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. WARUNKI PRZYRODNICZE -->
+      <section class="slide">
+        <div class="head">
+          <div>
+            <div class="tag">01 • Warunki przyrodnicze</div>
+            <h2>Co sprzyja, a co utrudnia uprawę w Afryce?</h2>
+          </div>
+          <span class="pill">Nawet 4 zbiory w roku, lecz niskie plony</span>
+        </div>
+
+        <div class="cols-asym">
+          <div class="card">
+            <div>
+              <h3>Przyroda daje ciepło przez cały rok, ale często brakuje wody i żyznej ziemi</h3>
+              <ul class="bullets">
+                <li><strong>Długi okres wegetacyjny</strong> (czyli czas w roku, w którym rośliny mogą normalnie rosnąć): niemal w całej Afryce jest ciepło przez cały rok, więc zbiory bywają nawet <strong>cztery razy w roku</strong>.</li>
+                <li><strong>Niedostatek wody i częste susze:</strong> miejsca o naprawdę sprzyjających warunkach dla roślin zajmują tylko niewielką część kontynentu, a brak deszczu szybko hamuje wzrost upraw.</li>
+                <li><strong>Słabe, mało żyzne gleby:</strong> na większości pól sama ziemia nie daje dużych plonów — rolnicy muszą dopłacać do <strong>sztucznego nawadniania</strong> (podlewania) oraz nawozów.</li>
+                <li><strong>Nierówne rozmieszczenie pól:</strong> około <strong>60% powierzchni ziem uprawnych</strong> skupia się we wschodniej i środkowej części Afryki.</li>
+                <li><strong>Rzadsze zaludnienie na trudnych terenach:</strong> tam, gdzie klimat i ziemia mocno utrudniają rolnictwo, ludzie często mieszkają rzadziej.</li>
+              </ul>
+
+              <div class="mini-grid">
+                <div class="mini-box">
+                  <div style="font-size: 11px; font-weight: 700; color: var(--forest);">DOBRE WARUNKI</div>
+                  <p style="font-size: 12.6px; color: var(--ink); margin-top: 3px;">Dotyczą tylko małej części kontynentu — większość gruntów wymaga dodatkowego nawadniania.</p>
+                </div>
+                <div class="mini-box">
+                  <div style="font-size: 11px; font-weight: 700; color: var(--terracotta);">POŁUDNIOWO-ZACHODNIA AFRYKA</div>
+                  <p style="font-size: 12.6px; color: var(--ink); margin-top: 3px;">Uprawom mocno przeszkadzają tam małe opady, susze oraz słabe, mało żyzne gleby.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="note" style="margin-top: 10px;">
+              <p style="font-size: 13.3px; color: var(--ink);">
+                <strong>Ciekawostka — szkodniki potrafią zniszczyć całe zbiory:</strong> gąsienica zwana <em>sówką liści kukurydzy</em> (po raz pierwszy zauważona w Nigerii w styczniu 2016 r.) rok później niszczyła kukurydzę i sorgo w ponad 20 krajach — straty oszacowano na <strong>3 mld USD</strong>.
+              </p>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="card" style="flex: 1;">
+              <div>
+                <span class="pill terra">Zatrudnienie</span>
+                <div class="kpi" style="color: var(--terracotta);">&gt; 60%</div>
+                <p style="color: var(--ink); font-size: 14px;">pracujących w wielu krajach Afryki utrzymuje się z rolnictwa — dla milionów mieszkańców to podstawowe zajęcie, od którego zależy codzienny posiłek.</p>
+              </div>
+              <div class="note">
+                <p style="font-size: 12.6px; color: var(--ink);">Rozmieszczenie ludności wiąże się m.in. z warunkami przyrodniczymi, które sprzyjają lub utrudniają uprawę.</p>
+              </div>
+            </div>
+
+            <div class="card" style="flex: 1;">
+              <div>
+                <span class="pill honey">Jedzenie z importu</span>
+                <div class="kpi" style="color: var(--honey); font-size: 25px;">Jeden z największych importerów żywności</div>
+                <p style="color: var(--ink); font-size: 14px; margin-top: 6px;">Miejscowa produkcja rolna nie zaspokaja rosnących potrzeb mieszkańców, dlatego Afryka musi sprowadzać żywność z innych krajów.</p>
+              </div>
+              <div class="note">
+                <p style="font-size: 12.6px; color: var(--ink);">Sama wysoka temperatura przez cały rok nie zastąpi wody ani żyznej gleby.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. WARUNKI POZAPRZYRODNICZE -->
+      <section class="slide">
+        <div class="head">
+          <div>
+            <div class="tag">02 • Warunki pozaprzyrodnicze</div>
+            <h2>Dlaczego zbiory są małe mimo ciepła?</h2>
+          </div>
+          <span class="pill terra">Główna przeszkoda w większości krajów</span>
+        </div>
+
+        <div class="cols-2">
+          <div class="card">
+            <div>
+              <h3>Sprawy związane z ludźmi, pieniędzmi i polityką</h3>
+              <ul class="bullets terra">
+                <li><strong>Proste metody i brak pieniędzy:</strong> rolnicy często nie mają środków na maszyny, nawozy, sztuczne nawadnianie oraz ulepszone, odporne odmiany roślin.</li>
+                <li><strong>Brak wiedzy:</strong> wielu rolnikom brakuje dostępu do praktycznej wiedzy o tym, jak prowadzić uprawę bardziej wydajnie.</li>
+                <li><strong>Małe gospodarstwa rodzinne:</strong> przeważają niewielkie pola, które często są jedynym źródłem utrzymania dla rolnika i jego rodziny.</li>
+                <li><strong>Nieuregulowana przynależność gruntów:</strong> gdy własność ziemi nie jest jasna prawnie, trudniej dostać kredyt i rozwinąć gospodarstwo.</li>
+                <li><strong>Niestabilność i konflikty zbrojne:</strong> wojny niszczą uprawy i zmuszają ludzi do ucieczki zamiast pracy na roli.</li>
+                <li><strong>Dzierżawa ziemi pod eksport:</strong> np. Sudan Południowy i Etiopia oddają w dzierżawę ziemię zagranicznym firmom lub rządom (m.in. Chiny, Indie, Holandia, USA) — plony służą potrzebom tych państw.</li>
+              </ul>
+            </div>
+
+            <div class="mini-grid">
+              <div class="mini-box">
+                <div style="font-size: 11px; font-weight: 700; color: var(--terracotta);">SKUTEK BRAKU ŚRODKÓW</div>
+                <p style="font-size: 12.6px; color: var(--ink); margin-top: 3px;">Niskie plony często nie pokrywają nawet potrzeb miejscowej ludności.</p>
+              </div>
+              <div class="mini-box">
+                <div style="font-size: 11px; font-weight: 700; color: var(--forest);">DUŻA SZANSA</div>
+                <p style="font-size: 12.6px; color: var(--ink); margin-top: 3px;">Gdyby rolnictwo dobrze wykorzystać, Afryka mogłaby stać się <strong>spichlerzem świata</strong> (wielkim producentem żywności).</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div>
+              <span class="pill">Udział rolnictwa w zatrudnieniu • 2020 r.</span>
+              <h3>Wybrane państwa Afryki</h3>
+              <p style="font-size: 13.4px; margin-bottom: 10px;">W uboższych krajach (np. Czad, Niger, Etiopia) w rolnictwie pracuje ponad 60% ludzi:</p>
+
+              <div class="bar-row">
+                <span class="bar-lbl">Czad</span>
+                <div class="bar-bg"><div class="bar-fg" style="width: 76%;">76%</div></div>
+              </div>
+              <div class="bar-row">
+                <span class="bar-lbl">Niger</span>
+                <div class="bar-bg"><div class="bar-fg" style="width: 72%;">72%</div></div>
+              </div>
+              <div class="bar-row">
+                <span class="bar-lbl">Etiopia</span>
+                <div class="bar-bg"><div class="bar-fg" style="width: 67%;">67%</div></div>
+              </div>
+              <div class="bar-row">
+                <span class="bar-lbl">Kenia</span>
+                <div class="bar-bg"><div class="bar-fg" style="width: 54%;">54%</div></div>
+              </div>
+              <div class="bar-row">
+                <span class="bar-lbl">Botswana</span>
+                <div class="bar-bg"><div class="bar-fg low" style="width: 20%;">20%</div></div>
+              </div>
+              <div class="bar-row">
+                <span class="bar-lbl">Tunezja</span>
+                <div class="bar-bg"><div class="bar-fg low" style="width: 14%;">14%</div></div>
+              </div>
+            </div>
+
+            <div class="note">
+              <p style="font-size: 13px; color: var(--ink);">
+                <strong>Błędne koło:</strong> małe gospodarstwa zarabiają niewiele, więc nie stać ich na maszyny i nawozy — a bez nich zbiory dalej pozostają niskie.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. TYPY ROLNICTWA -->
+      <section class="slide">
+        <div class="head">
+          <div>
+            <div class="tag">03 • Typy rolnictwa</div>
+            <h2>Rolnictwo żarowo-odłogowe i plantacyjne</h2>
+          </div>
+          <span class="pill honey">Spotykane m.in. w Afryce Zachodniej</span>
+        </div>
+
+        <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; margin-top: 12px; gap: 10px;">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Cecha</th>
+                <th>Rolnictwo żarowo-odłogowe (prymitywne)</th>
+                <th class="th-terra">Rolnictwo plantacyjne (wielkoobszarowe)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Jak wygląda uprawa?</td>
+                <td>Wypala się kawałek lasu lub sawanny (pola zwykle <strong>1–2 ha</strong>). Po kilku latach, gdy ziemia traci żyzność, wypala się kolejny kawałek. Popiół chwilowo użyźnia glebę.</td>
+                <td>Duże gospodarstwa stosujące <strong>monokulturę upraw</strong> (wieloletnią uprawę jednego gatunku rośliny na tym samym terenie).</td>
+              </tr>
+              <tr>
+                <td>Dla kogo są plony?</td>
+                <td>Głównie dla <strong>lokalnej ludności</strong> (uprawia się tam głównie rośliny jednoroczne — takie, które rosną i dają plon w jednym sezonie).</td>
+                <td>Głównie na <strong>eksport</strong> za granicę (np. kakaowce, bananowce) — nie poprawia bezpośrednio wyżywienia mieszkańców na miejscu.</td>
+              </tr>
+              <tr>
+                <td>Kto to prowadzi i za co?</td>
+                <td>Miejscowi rolnicy na małych polach; niemal bez nawozów sztucznych i maszyn.</td>
+                <td>Nieliczni zamożni właściciele lub zagraniczne firmy; wymaga dużych nakładów finansowych.</td>
+              </tr>
+              <tr>
+                <td>Wpływ na przyrodę</td>
+                <td>Brak nawozów sztucznych, ale podczas wypalania giną organizmy i rośnie tempo <strong>erozji gleb</strong> (wypłukiwania i wywiewania wierzchniej warstwy ziemi; zaleta popiołu budzi wątpliwości).</td>
+                <td>Często niekorzystnie wpływa na środowisko i zdrowie (przy uprawach spożywczych): dużo nawozów i środków ochrony roślin, wycinka lasów, wyjaławianie gleby.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="mini-grid" style="margin-top: 0;">
+            <div class="mini-box">
+              <div style="font-size: 11px; font-weight: 700; color: var(--forest);">CO TO JEST MONOKULTURA?</div>
+              <p style="font-size: 12.8px; color: var(--ink); margin-top: 2px;">Wieloletnia uprawa jednego rodzaju rośliny na tym samym obszarze — zubaża glebę i ułatwia rozwój wyspecjalizowanych szkodników.</p>
+            </div>
+            <div class="mini-box">
+              <div style="font-size: 11px; font-weight: 700; color: var(--terracotta);">KRÓTKIE PORÓWNANIE</div>
+              <p style="font-size: 12.8px; color: var(--ink); margin-top: 2px;">Żarowo-odłogowe karmi lokalnie bez użycia chemii, ale niszczy zieleń; plantacje dają duże zbiory na eksport, lecz obciążają przyrodę.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. UPRAWY I CHÓW ZWIERZĄT -->
+      <section class="slide">
+        <div class="head">
+          <div>
+            <div class="tag">04 • Uprawy i chów zwierząt</div>
+            <h2>Co uprawia się i hoduje w Afryce?</h2>
+          </div>
+          <span class="pill">Przeważa produkcja roślinna</span>
+        </div>
+
+        <div class="cols-asym">
+          <div class="photo-card">
+            <div class="filters">
+              <button class="f-btn active" onclick="setFilter('all', this)">Wszystko</button>
+              <button class="f-btn" onclick="setFilter('grains', this)">Zboża i żywienie</button>
+              <button class="f-btn" onclick="setFilter('cash', this)">Plantacje</button>
+              <button class="f-btn" onclick="setFilter('animals', this)">Chów zwierząt</button>
+            </div>
+
+            <div class="map-box">
+              <svg viewBox="0 0 560 440" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="seaRich" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#CFE3EE"/>
+                    <stop offset="55%" stop-color="#BDD7E6"/>
+                    <stop offset="100%" stop-color="#A8C8DB"/>
+                  </linearGradient>
+                  <linearGradient id="terrainBase" x1="0" y1="0" x2="0.2" y2="1">
+                    <stop offset="0%" stop-color="#E7C998"/>
+                    <stop offset="28%" stop-color="#DFC493"/>
+                    <stop offset="52%" stop-color="#C9D4A3"/>
+                    <stop offset="76%" stop-color="#B9C992"/>
+                    <stop offset="100%" stop-color="#D8C49B"/>
+                  </linearGradient>
+                  <radialGradient id="saharaSand" cx="50%" cy="45%" r="55%">
+                    <stop offset="0%" stop-color="#E8BD7C" stop-opacity="0.85"/>
+                    <stop offset="100%" stop-color="#D7A35D" stop-opacity="0.45"/>
+                  </radialGradient>
+                  <filter id="landShadow" x="-8%" y="-8%" width="116%" height="116%">
+                    <feDropShadow dx="3" dy="5" stdDeviation="3.5" flood-color="#4A3E2D" flood-opacity="0.24"/>
+                  </filter>
+                </defs>
+
+                <rect width="560" height="440" fill="url(#seaRich)"/>
+
+                <!-- subtelna siatka geograficzna -->
+                <g stroke="#8FB2C7" stroke-width="0.7" opacity="0.55">
+                  <line x1="93" y1="0" x2="93" y2="440"/>
+                  <line x1="186" y1="0" x2="186" y2="440"/>
+                  <line x1="280" y1="0" x2="280" y2="440"/>
+                  <line x1="373" y1="0" x2="373" y2="440"/>
+                  <line x1="466" y1="0" x2="466" y2="440"/>
+                  <line x1="0" y1="88" x2="560" y2="88"/>
+                  <line x1="0" y1="176" x2="560" y2="176"/>
+                  <line x1="0" y1="264" x2="560" y2="264"/>
+                  <line x1="0" y1="352" x2="560" y2="352"/>
+                </g>
+
+                <!-- Kontynent Afryki -->
+                <path d="M172 24 L278 20 L346 44 L388 106 L456 120 L408 194 L390 278 L342 384 L280 396 L254 318 L236 232 L182 204 L116 196 L84 148 L98 78 Z" fill="url(#terrainBase)" stroke="#857050" stroke-width="1.8" filter="url(#landShadow)"/>
+                <!-- Madagaskar -->
+                <path d="M460 274 L488 260 L480 328 L452 334 Z" fill="url(#terrainBase)" stroke="#857050" stroke-width="1.5" filter="url(#landShadow)"/>
+
+                <!-- Sahara i rzeka Nil -->
+                <path d="M100 78 L172 26 L278 22 L342 46 L378 100 L96 102 Z" fill="url(#saharaSand)"/>
+                <path d="M366 48 Q358 88 354 128 Q351 154 348 176" stroke="#5A8FB0" stroke-width="2.2" fill="none" opacity="0.7"/>
+                <path d="M236 210 Q268 214 298 208" stroke="#5A8FB0" stroke-width="1.8" fill="none" opacity="0.65"/>
+
+                <text x="234" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#6F5534" letter-spacing="4">SAHARA</text>
+                <text x="470" y="302" text-anchor="middle" font-size="9" font-weight="700" fill="#6F5534" transform="rotate(-78 470 302)">Madagaskar</text>
+
+                <!-- 1. Zboża i żywienie -->
+                <g id="fGrains" style="transition: opacity 0.25s;">
+                  <rect x="170" y="20" width="108" height="14" rx="4" fill="#B98222" opacity="0.9"/>
+                  <path d="M98 112 Q224 120 382 124 L374 150 Q224 146 106 140 Z" fill="#B98222" opacity="0.85"/>
+                  <path d="M280 290 L352 290 L330 366 L276 372 Z" fill="#B98222" opacity="0.85"/>
+                  <!-- kłos / ziarno -->
+                  <g transform="translate(224,127)">
+                    <circle cx="-18" cy="0" r="8.5" fill="#FFFDF9" stroke="#8E6012" stroke-width="1.3"/>
+                    <path d="M-18 -4 L-18 4 M-21 -1 L-15 1 M-21 2 L-15 -2" stroke="#8E6012" stroke-width="1.2"/>
+                    <text x="-6" y="3.5" font-size="9.5" font-weight="700" fill="#FFFDF9">Proso, sorgo, kukurydza</text>
+                  </g>
+                </g>
+
+                <!-- 2. Plantacje -->
+                <g id="fCash" style="transition: opacity 0.25s;">
+                  <path d="M114 158 L226 164 L236 212 L184 196 L116 188 Z" fill="#2A563C" opacity="0.9"/>
+                  <path d="M314 170 L386 174 L378 232 L314 226 Z" fill="#2A563C" opacity="0.9"/>
+                  <g transform="translate(172,180)">
+                    <circle cx="-14" cy="0" r="8.5" fill="#FFFDF9" stroke="#2A563C" stroke-width="1.3"/>
+                    <ellipse cx="-14" cy="0" rx="4.2" ry="5.5" fill="#2A563C"/>
+                    <text x="-2" y="3.5" font-size="9.5" font-weight="700" fill="#FFFDF9">Kakao, kawa, herbata</text>
+                  </g>
+                </g>
+
+                <!-- 3. Chów zwierząt -->
+                <g id="fAnimals" style="transition: opacity 0.25s;">
+                  <path d="M96 98 Q228 106 438 114 L424 132 Q228 122 98 116 Z" fill="#B4532E" opacity="0.88"/>
+                  <path d="M360 136 L428 136 L392 192 L352 184 Z" fill="#B4532E" opacity="0.84"/>
+                  <path d="M248 254 L324 254 L312 322 L256 320 Z" fill="#B4532E" opacity="0.8"/>
+                  <g transform="translate(390,115)">
+                    <circle cx="-14" cy="0" r="8.5" fill="#FFFDF9" stroke="#B4532E" stroke-width="1.3"/>
+                    <path d="M-19 2 L-9 2 L-11 -3 L-17 -3 Z" fill="#B4532E"/>
+                    <text x="-2" y="3.5" font-size="9.5" font-weight="700" fill="#FFFDF9">Bydło, kozy, wielbłądy</text>
+                  </g>
+                </g>
+
+                <!-- Równik -->
+                <line x1="26" y1="200" x2="534" y2="200" stroke="#284B63" stroke-width="1.3" stroke-dasharray="5 4"/>
+                <rect x="28" y="182" width="64" height="15" rx="4" fill="#FFFDF9" opacity="0.88"/>
+                <text x="60" y="193" text-anchor="middle" font-size="10" font-weight="700" fill="#284B63">Równik 0°</text>
+
+                <!-- Legenda na dole -->
+                <rect x="14" y="350" width="532" height="76" rx="8" fill="#FFFDF9" fill-opacity="0.92" stroke="#B8A98E" stroke-width="1"/>
+                <rect x="26" y="362" width="13" height="11" rx="2.5" fill="#B98222"/>
+                <text x="45" y="371" font-size="11" font-weight="700" fill="#221E1A">Zboża i żywienie: proso, sorgo, kukurydza, pszenica, ryż</text>
+                <rect x="26" y="382" width="13" height="11" rx="2.5" fill="#2A563C"/>
+                <text x="45" y="391" font-size="11" font-weight="700" fill="#221E1A">Plantacje: kakao, kawa, herbata, banany, bawełna, kauczuk</text>
+                <rect x="26" y="402" width="13" height="11" rx="2.5" fill="#B4532E"/>
+                <text x="45" y="411" font-size="11" font-weight="700" fill="#221E1A">Chów zwierząt: bydło, owce, kozy, wielbłądy</text>
+              </svg>
+            </div>
+
+            <div class="photo-cap">Kliknij przycisk filtra u góry, żeby wyróżnić wybraną grupę na mapie — reszta przygasa, więc od razu widać główne kierunki.</div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div class="card" style="padding: 15px 18px; flex: 1;">
+              <div>
+                <h3>Uprawy roślinne — co rośnie na afrykańskich polach?</h3>
+                <ul class="bullets honey" style="gap: 6.5px;">
+                  <li><strong>Zboża żywieniowe:</strong> proso, sorgo i kukurydza to podstawa wyżywienia; dodatkowo uprawia się pszenicę (głównie Egipt, RPA) oraz ryż (np. Senegal).</li>
+                  <li><strong>Pozostałe rośliny:</strong> bataty, maniok (jadalne korzenie bogate w skrobię), owoce (głównie cytrusy), przyprawy, kawa, herbata, kakao, bawełna, kauczuk, trzcina cukrowa, palma daktylowa i banany.</li>
+                  <li><strong>Warzywa:</strong> poza północną i wschodnią Afryką uprawia się je głównie w małych ogródkach przydomowych.</li>
+                </ul>
+              </div>
+              <div class="note" style="margin-top: 8px; padding: 9px 12px;">
+                <p style="font-size: 12.6px; color: var(--ink);"><strong>Warto zauważyć:</strong> wiele roślin (np. kakao czy kawa) trafia głównie na eksport, a nie na lokalny talerz.</p>
+              </div>
+            </div>
+
+            <div class="card" style="padding: 15px 18px;">
+              <h3>Chów zwierząt — kto daje mleko, mięso i wełnę?</h3>
+              <ul class="bullets terra" style="gap: 6px;">
+                <li><strong>Główne gatunki:</strong> bydło, owce, kozy i wielbłądy — świetnie radzą sobie tam, gdzie trawy jest mało, a słońce daje popalić.</li>
+                <li><strong>Mniejsze znaczenie:</strong> drób oraz trzoda chlewna.</li>
+              </ul>
+              <div class="note" style="margin-top: 8px; padding: 9px 12px;">
+                <p style="font-size: 12.6px; color: var(--ink);">Rozmieszczenie upraw i zwierząt zależy od klimatu, ilości opadów, gleb i lokalnych warunków.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. STREFA SAHELU I NOMADYZM -->
+      <section class="slide">
+        <div class="head">
+          <div>
+            <div class="tag">05 • Strefa Sahelu</div>
+            <h2>Życie na granicy pustyni i wędrówki pasterzy</h2>
+          </div>
+          <span class="pill honey">Na południe od Sahary • ok. 15°N</span>
+        </div>
+
+        <div class="cols-asym">
+          <div class="card">
+            <div>
+              <h3>Klimat, nomadyzm i zmiany, które zmieniają krajobraz</h3>
+              <ul class="bullets">
+                <li><strong>Położenie i klimat:</strong> pas na południe od Sahary w okolicach równoleżnika <strong>15°N</strong>; panuje tam gorący i suchy klimat (średnie miesięczne temperatury <strong>powyżej 20°C</strong>, roczne opady <strong>200–500 mm</strong>, głównie w krótkiej porze deszczowej).</li>
+                <li><strong>Roślinność:</strong> skąpa — kępy traw i pojedyncze akacje.</li>
+                <li><strong>Pasterstwo koczownicze (nomadyzm):</strong> pasterze wędrują ze stadami za świeżą trawą i wodą zgodnie z rytmem opadów, bo uboga roślinność nie pozwala na długi wypas w jednym miejscu.</li>
+                <li><strong>Zmiany w rolnictwie:</strong> wzrost liczby ludności sprawia, że coraz więcej osób przechodzi na <strong>osiadły tryb życia</strong>, powiększa uprawy kosztem pastwisk (najczęściej <strong>sorgo i proso</strong> odporne na suszę) oraz powiększa stada.</li>
+              </ul>
+            </div>
+
+            <div class="mini-grid">
+              <div class="mini-box">
+                <div style="font-size: 11px; font-weight: 700; color: var(--forest);">SORGO I PROSO</div>
+                <p style="font-size: 12.6px; color: var(--ink); margin-top: 2px;">Zboża najczęściej uprawiane w Sahelu ze względu na wysoką odporność na suszę.</p>
+              </div>
+              <div class="mini-box">
+                <div style="font-size: 11px; font-weight: 700; color: var(--terracotta);">PRESJA NA ZASOBY</div>
+                <p style="font-size: 12.6px; color: var(--ink); margin-top: 2px;">Zasoby wody są zbyt małe wobec rosnących potrzeb, a większe stada mocniej obciążają roślinność.</p>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div class="photo-card" style="padding: 10px;">
+              <svg viewBox="0 0 380 162" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="sahelSea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#D7E8F0"/>
+                    <stop offset="100%" stop-color="#B9D3E2"/>
+                  </linearGradient>
+                  <linearGradient id="sahelBand" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#C45C33"/>
+                    <stop offset="55%" stop-color="#B44B24"/>
+                    <stop offset="100%" stop-color="#9C3F1C"/>
+                  </linearGradient>
+                </defs>
+                <rect width="380" height="162" rx="6" fill="url(#sahelSea)"/>
+                <path d="M95 13 L185 11 L245 27 L278 70 L322 79 L292 118 L258 150 L205 150 L188 106 L145 96 L92 92 L68 70 L75 36 Z" fill="#E8D7B5" stroke="#9C8766" stroke-width="1.4"/>
+                <path d="M74 64 L125 24 L185 13 L242 29 L268 68 L72 68 Z" fill="#DFBE8B" opacity="0.72"/>
+                <path d="M71 64 Q165 70 288 72 L298 85 Q170 85 75 81 Z" fill="url(#sahelBand)" opacity="0.92"/>
+                <line x1="28" y1="74" x2="352" y2="74" stroke="#2A563C" stroke-width="1.2" stroke-dasharray="4 3"/>
+                <text x="32" y="69" font-size="10" font-weight="700" fill="#2A563C">15°N</text>
+                <text x="148" y="45" font-size="11.5" font-weight="700" fill="#735938" letter-spacing="2.2">SAHARA</text>
+                <circle cx="256" cy="76" r="4" fill="#221E1A"/>
+                <circle cx="256" cy="76" r="6.5" fill="none" stroke="#221E1A" stroke-width="1"/>
+                <text x="265" y="71" font-size="10" font-weight="700" fill="#221E1A">Chartum</text>
+                <rect x="18" y="130" width="12" height="9" rx="2" fill="#B4532E"/>
+                <text x="36" y="138" font-size="10.5" font-weight="700" fill="#221E1A">Strefa Sahelu</text>
+              </svg>
+              <div class="photo-cap" style="margin-top: 4px;">Położenie strefy Sahelu na południe od Sahary (w pobliżu 15°N).</div>
+            </div>
+
+            <div class="photo-card" style="padding: 10px;">
+              <svg viewBox="0 0 380 148" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+                <text x="190" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="#221E1A">Chartum (Sudan) — temperatura (°C) i opady (mm)</text>
+                <g stroke="#E2D9C8" stroke-width="0.8">
+                  <line x1="42" y1="30" x2="338" y2="30"/>
+                  <line x1="42" y1="58" x2="338" y2="58"/>
+                  <line x1="42" y1="86" x2="338" y2="86"/>
+                </g>
+                <line x1="42" y1="24" x2="42" y2="112" stroke="#8C9690" stroke-width="1"/>
+                <line x1="42" y1="112" x2="338" y2="112" stroke="#8C9690" stroke-width="1"/>
+                <line x1="338" y1="24" x2="338" y2="112" stroke="#8C9690" stroke-width="1"/>
+                <text x="36" y="32" text-anchor="end" font-size="9.5" fill="#B4532E">35°</text>
+                <text x="36" y="60" text-anchor="end" font-size="9.5" fill="#B4532E">25°</text>
+                <text x="36" y="88" text-anchor="end" font-size="9.5" fill="#B4532E">15°</text>
+                <text x="344" y="60" font-size="9.5" fill="#4D6E82">80</text>
+                <text x="344" y="88" text-anchor="end" font-size="9.5" fill="#4D6E82">40</text>
+                <text x="344" y="112" font-size="9.5" fill="#4D6E82">0</text>
+                <rect x="195" y="94" width="14" height="18" rx="1.5" fill="#6D9BB3"/>
+                <rect x="219" y="65" width="14" height="47" rx="1.5" fill="#3A6880"/>
+                <rect x="243" y="100" width="14" height="12" rx="1.5" fill="#6D9BB3"/>
+                <polyline points="54,65 78,59 102,48 126,38 150,33 174,33 198,38 222,42 246,38 270,40 294,50 318,61" fill="none" stroke="#B4532E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="150" cy="33" r="3" fill="#B4532E"/>
+                <circle cx="174" cy="33" r="3" fill="#B4532E"/>
+                <circle cx="222" cy="42" r="3" fill="#B4532E"/>
+                <text x="54" y="127" text-anchor="middle" font-size="9.5" fill="#595148">I</text>
+                <text x="102" y="127" text-anchor="middle" font-size="9.5" fill="#595148">III</text>
+                <text x="150" y="127" text-anchor="middle" font-size="9.5" fill="#595148">V</text>
+                <text x="198" y="127" text-anchor="middle" font-size="9.5" fill="#595148">VII</text>
+                <text x="246" y="127" text-anchor="middle" font-size="9.5" fill="#595148">IX</text>
+                <text x="294" y="127" text-anchor="middle" font-size="9.5" fill="#595148">XI</text>
+              </svg>
+              <div class="photo-cap" style="margin-top: 4px;">Ciepło przez cały rok (ponad 20°C) i krótka pora deszczowa w miesiącach letnich.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. PUSTYNNIENIE SAHELU -->
+      <section class="slide">
+        <div class="head">
+          <div>
+            <div class="tag">06 • Pustynnienie Sahelu</div>
+            <h2>Przyczyny i przejawy pustynnienia strefy Sahelu</h2>
+          </div>
+          <span class="pill terra">Degradacja obszarów suchych i półsuchych</span>
+        </div>
+
+        <div class="cols-asym">
+          <div style="display: flex; flex-direction: column; gap: 10px; justify-content: center;">
+            <div class="step-box">
+              <span class="step-n">01</span>
+              <div>
+                <h3 style="margin-bottom: 2px; font-size: 14.8px;">Zachwianie równowagi i wzrost ludności</h3>
+                <p style="font-size: 13.3px; color: var(--ink);">Nieustanny wzrost liczby ludności zwiększa zapotrzebowanie na żywność, ziemię pod uprawy oraz drewno na opał.</p>
+              </div>
+            </div>
+
+            <div class="step-box" style="border-left-color: var(--honey);">
+              <span class="step-n" style="color: #8E6012; background: var(--honey-bg);">02</span>
+              <div>
+                <h3 style="margin-bottom: 2px; font-size: 14.8px;">Intensywna gospodarka rolna, wypas i wycinka</h3>
+                <p style="font-size: 13.3px; color: var(--ink);">Coraz intensywniejsza uprawa, powiększanie stad zwierząt oraz wycinanie drzew i krzewów na opał przyspieszają pustynnienie.</p>
+              </div>
+            </div>
+
+            <div class="step-box" style="border-left-color: #4D6E82;">
+              <span class="step-n" style="color: #3B6E8C; background: #E3EEF4;">03</span>
+              <div>
+                <h3 style="margin-bottom: 2px; font-size: 14.8px;">Przyczyny naturalne</h3>
+                <p style="font-size: 13.3px; color: var(--ink);">Zmiany klimatu oraz powtarzające się okresy susz, które dodatkowo osłabiają szatę roślinną i glebę.</p>
+              </div>
+            </div>
+
+            <div class="step-box" style="border-left-color: #6B2718; background: #FCF8F6;">
+              <span class="step-n" style="color: #fff; background: #6B2718;">04</span>
+              <div>
+                <h3 style="margin-bottom: 2px; font-size: 14.8px; color: #6B2718;">Przejawy pustynnienia</h3>
+                <p style="font-size: 13.3px; color: var(--ink);">Wyniszczenie naturalnej roślinności, <strong>erozja gleb</strong>, zanik wód powierzchniowych oraz obniżenie poziomu wód podziemnych.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="photo-card">
+            <svg viewBox="0 0 380 285" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="oceanDesert" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#D9EAF2"/>
+                  <stop offset="100%" stop-color="#B9D2E2"/>
+                </linearGradient>
+                <linearGradient id="africaGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#F3E7CE"/>
+                  <stop offset="100%" stop-color="#D8C49E"/>
+                </linearGradient>
+              </defs>
+              <rect width="380" height="285" rx="8" fill="url(#oceanDesert)"/>
+              <g stroke="#9DBAC9" stroke-width="0.7" opacity="0.65">
+                <line x1="95" y1="0" x2="95" y2="285"/>
+                <line x1="190" y1="0" x2="190" y2="285"/>
+                <line x1="285" y1="0" x2="285" y2="285"/>
+                <line x1="0" y1="71" x2="380" y2="71"/>
+                <line x1="0" y1="142" x2="380" y2="142"/>
+                <line x1="0" y1="213" x2="380" y2="213"/>
+              </g>
+
+              <path d="M127 25 L197 23 L240 37 L266 79 L307 87 L278 135 L266 191 L236 255 L198 261 L180 213 L168 161 L134 143 L92 138 L72 108 L80 63 Z" fill="#9D8766" opacity="0.34"/>
+              <path d="M125 22 L195 20 L238 34 L264 76 L305 84 L276 132 L264 188 L234 252 L196 258 L178 210 L166 158 L132 140 L90 135 L70 105 L78 60 Z" fill="url(#africaGrad)" stroke="#8E7959" stroke-width="1.5"/>
+              <path d="M312 192 L328 184 L323 226 L307 229 Z" fill="url(#africaGrad)" stroke="#8E7959" stroke-width="1.3"/>
+
+              <path d="M74 62 L125 24 L195 22 L236 36 L258 74 L72 76 Z" fill="#C6793E" opacity="0.85"/>
+              <path d="M76 76 Q165 82 288 86 L282 104 Q165 100 80 96 Z" fill="#B4532E" opacity="0.94"/>
+              <path d="M182 184 L236 184 L228 232 L190 230 Z" fill="#D99B4E" opacity="0.84"/>
+
+              <g transform="translate(342, 34)">
+                <circle cx="0" cy="0" r="14" fill="#FFFDF9" stroke="#8E7959" stroke-width="1"/>
+                <polygon points="0,-11 3.5,0 0,3 -3.5,0" fill="#B4532E"/>
+                <polygon points="0,11 3.5,0 0,-3 -3.5,0" fill="#8E7959"/>
+                <text x="0" y="-15" text-anchor="middle" font-size="9" font-weight="700" fill="#221E1A">N</text>
+              </g>
+
+              <rect x="14" y="182" width="11" height="9" rx="2" fill="#B4532E"/>
+              <text x="30" y="190" font-size="10" font-weight="700" fill="#221E1A">Zagrożenie duże</text>
+              <rect x="14" y="198" width="11" height="9" rx="2" fill="#D99B4E"/>
+              <text x="30" y="206" font-size="10" font-weight="700" fill="#221E1A">Zagrożenie średnie</text>
+              <rect x="14" y="214" width="11" height="9" rx="2" fill="#F3E7CE" stroke="#8E7959" stroke-width="1"/>
+              <text x="30" y="222" font-size="10" font-weight="700" fill="#221E1A">Zagrożenie małe</text>
+              <rect x="14" y="230" width="11" height="9" rx="2" fill="#C6793E"/>
+              <text x="30" y="238" font-size="10" font-weight="700" fill="#221E1A">Obszary skrajnie suche</text>
+
+              <line x1="270" y1="262" x2="350" y2="262" stroke="#221E1A" stroke-width="1.5"/>
+              <line x1="270" y1="257" x2="270" y2="265" stroke="#221E1A" stroke-width="1.5"/>
+              <line x1="350" y1="257" x2="350" y2="265" stroke="#221E1A" stroke-width="1.5"/>
+              <text x="310" y="253" text-anchor="middle" font-size="9.5" font-weight="700" fill="#221E1A">0 — 1000 km</text>
+            </svg>
+            <div class="photo-cap">Zagrożenie pustynnieniem w Afryce — najsilniej dotyka pas na południe od Sahary (Sahel) oraz inne obszary suche i półsuche.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. PODSUMOWANIE -->
+      <section class="slide">
+        <div class="head">
+          <div>
+            <div class="tag">07 • Podsumowanie</div>
+            <h2>Najważniejsze wnioski z działu</h2>
+          </div>
+          <span class="pill">Powtórka i podsumowanie</span>
+        </div>
+
+        <div class="cols-3">
+          <div class="card">
+            <div>
+              <span class="pill">01 • Warunki</span>
+              <h3>Dlaczego plony są niskie?</h3>
+              <ul class="bullets">
+                <li>Długi okres wegetacyjny nie równoważy deficytu wody, susz, mało żyznych gleb i nierównego rozmieszczenia gruntów (~60% we wschodniej i środkowej Afryce).</li>
+                <li>Rolnictwo zatrudnia &gt; 60% pracujących w wielu krajach, lecz brak nakładów, małe gospodarstwa, wojny i dzierżawa ziemi pod eksport sprawiają, że Afryka importuje żywność.</li>
+              </ul>
+            </div>
+            <div class="note">
+              <p style="font-size: 12.6px; color: var(--ink);">Szkodniki (np. sówka liści kukurydzy) dodatkowo obniżają zbiory i pogarszają sytuację żywnościową.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div>
+              <span class="pill honey">02 • Typy i uprawy</span>
+              <h3>Różne modele produkcji</h3>
+              <ul class="bullets honey">
+                <li>Rolnictwo żarowo-odłogowe (wypalanie pól 1–2 ha) służy głównie wyżywieniu lokalnej ludności; plantacyjne (monokultura, m.in. kakaowce, banany) — głównie eksportowi.</li>
+                <li>W uprawach dominują proso, sorgo, kukurydza, maniok i bataty, a w hodowli — bydło, owce, kozy i wielbłądy.</li>
+              </ul>
+            </div>
+            <div class="note">
+              <p style="font-size: 12.6px; color: var(--ink);">Monokultura sprzyja wyjałowieniu gleb i namnażaniu szkodników.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div>
+              <span class="pill terra">03 • Strefa Sahelu</span>
+              <h3>Presja i pustynnienie</h3>
+              <ul class="bullets terra">
+                <li>W Sahelu (ok. 15°N, temp. &gt; 20°C, opady 200–500 mm) tradycyjny nomadyzm ustępuje osiadłemu trybowi życia i uprawie odpornego sorga i prosa.</li>
+                <li>Wzrost ludności, powiększanie stad, intensywniejsze rolnictwo, wycinka na opał oraz susze i zmiany klimatu powodują pustynnienie, erozję gleb i spadek zasobów wody.</li>
+              </ul>
+            </div>
+            <div class="note">
+              <p style="font-size: 12.6px; color: var(--ink);">Równowaga między człowiekiem a przyrodą została wyraźnie zachwiana.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="nav-bar ui-sans">
+      <div class="nav-title">Rolnictwo Afryki i strefa Sahelu</div>
+      <div class="nav-btns">
+        <button class="btn" id="prevBtn" onclick="step(-1)">Poprzedni</button>
+        <span class="counter" id="counter">1 / 8</span>
+        <button class="btn" id="nextBtn" onclick="step(1)">Następny</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const deck = document.getElementById('deck');
+  const slides = document.querySelectorAll('.slide');
+  const topFill = document.getElementById('topFill');
+  const counter = document.getElementById('counter');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  let idx = 0;
+  const total = slides.length;
+
+  function scaleFit() {
+    const s = Math.min(window.innerWidth / 1440, window.innerHeight / 840);
+    deck.style.transform = `scale(${s})`;
+  }
+  window.addEventListener('resize', scaleFit);
+  scaleFit();
+
+  function render() {
+    slides.forEach((el, i) => el.classList.toggle('active', i === idx));
+    topFill.style.width = `${((idx + 1) / total) * 100}%`;
+    counter.textContent = `${idx + 1} / ${total}`;
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === total - 1;
+  }
+
+  function step(d) {
+    const next = idx + d;
+    if (next >= 0 && next < total) {
+      idx = next;
+      render();
+    }
+  }
+
+  function goTo(target) {
+    if (target >= 0 && target < total) {
+      idx = target;
+      render();
+    }
+  }
+
+  function setFilter(mode, btn) {
+    document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const g = document.getElementById('fGrains');
+    const c = document.getElementById('fCash');
+    const a = document.getElementById('fAnimals');
+
+    if (mode === 'all') {
+      g.style.opacity = '1';
+      c.style.opacity = '1';
+      a.style.opacity = '1';
+    } else {
+      g.style.opacity = mode === 'grains' ? '1' : '0.14';
+      c.style.opacity = mode === 'cash' ? '1' : '0.14';
+      a.style.opacity = mode === 'animals' ? '1' : '0.14';
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+      e.preventDefault();
+      step(1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      step(-1);
+    } else if (e.key.toLowerCase() === 'f') {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+  });
+
+  render();
+</script>
+
+</body>
+</html>
